@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Patagonia Backpacks</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --clr-bg: #f5f4f0;
+      --clr-surface: #ffffff;
+      --clr-border: #e2e0db;
+      --clr-text: #1a1a1a;
+      --clr-muted: #6b6b6b;
+      --clr-accent: #1a1a1a;
+      --clr-accent-hover: #333;
+      --clr-badge-new: #d4edda;
+      --clr-badge-new-text: #155724;
+      --clr-badge-limited: #fff3cd;
+      --clr-badge-limited-text: #856404;
+      --clr-badge-waterproof: #cce5ff;
+      --clr-badge-waterproof-text: #004085;
+      --radius: 12px;
+      --radius-sm: 6px;
+      --shadow: 0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-hover: 0 8px 24px rgba(0,0,0,0.10);
+      --transition: 0.2s ease;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--clr-bg);
+      color: var(--clr-text);
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--clr-surface);
+      border-bottom: 1px solid var(--clr-border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .logo {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      text-decoration: none;
+      color: var(--clr-text);
+    }
+
+    .logo span { color: #3a7d44; }
+
+    nav { display: flex; gap: 24px; }
+    nav a {
+      font-size: 14px;
+      color: var(--clr-muted);
+      text-decoration: none;
+      transition: color var(--transition);
+    }
+    nav a:hover { color: var(--clr-text); }
+
+    .cart-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--clr-accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 8px 16px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background var(--transition);
+    }
+    .cart-btn:hover { background: var(--clr-accent-hover); }
+
+    .cart-count {
+      background: #3a7d44;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 999px;
+      padding: 1px 6px;
+      min-width: 18px;
+      text-align: center;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      background: var(--clr-surface);
+      border-bottom: 1px solid var(--clr-border);
+      padding: 56px 24px;
+      text-align: center;
+    }
+
+    .hero h1 {
+      font-size: clamp(28px, 5vw, 48px);
+      font-weight: 700;
+      letter-spacing: -1px;
+      margin-bottom: 12px;
+    }
+
+    .hero p {
+      font-size: 16px;
+      color: var(--clr-muted);
+      max-width: 480px;
+      margin: 0 auto 28px;
+      line-height: 1.6;
+    }
+
+    /* ── FILTERS ── */
+    .filters-bar {
+      max-width: 1280px;
+      margin: 32px auto 0;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-label {
+      font-size: 13px;
+      color: var(--clr-muted);
+      margin-right: 4px;
+    }
+
+    .filter-btn {
+      font-size: 13px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--clr-border);
+      background: var(--clr-surface);
+      color: var(--clr-muted);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .filter-btn:hover,
+    .filter-btn.active {
+      background: var(--clr-accent);
+      color: #fff;
+      border-color: var(--clr-accent);
+    }
+
+    /* ── GRID ── */
+    .grid-wrapper {
+      max-width: 1280px;
+      margin: 24px auto 64px;
+      padding: 0 24px;
+    }
+
+    .results-count {
+      font-size: 13px;
+      color: var(--clr-muted);
+      margin-bottom: 20px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 20px;
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--clr-surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--clr-border);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: box-shadow var(--transition), transform var(--transition);
+      box-shadow: var(--shadow);
+      cursor: pointer;
+    }
+
+    .card:hover {
+      box-shadow: var(--shadow-hover);
+      transform: translateY(-2px);
+    }
+
+    .card.out-of-stock { opacity: 0.75; }
+
+    /* image area */
+    .card-image {
+      position: relative;
+      aspect-ratio: 4/3;
+      background: #f0ede8;
+      overflow: hidden;
+    }
+
+    .card-image svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* placeholder illustration */
+    .pack-illustration {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+    }
+
+    .badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .badge-new { background: var(--clr-badge-new); color: var(--clr-badge-new-text); }
+    .badge-limited { background: var(--clr-badge-limited); color: var(--clr-badge-limited-text); }
+    .badge-waterproof { background: var(--clr-badge-waterproof); color: var(--clr-badge-waterproof-text); }
+
+    .out-of-stock-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: #666;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    /* card body */
+    .card-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 8px;
+    }
+
+    .card-name {
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--clr-text);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-desc {
+      font-size: 13px;
+      color: var(--clr-muted);
+      line-height: 1.5;
+      flex: 1;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 4px;
+      gap: 8px;
+    }
+
+    .card-price {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .btn-cart {
+      flex-shrink: 0;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--clr-accent);
+      background: transparent;
+      color: var(--clr-accent);
+      cursor: pointer;
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+
+    .btn-cart:hover {
+      background: var(--clr-accent);
+      color: #fff;
+    }
+
+    .btn-cart:disabled {
+      border-color: var(--clr-border);
+      color: var(--clr-muted);
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    .btn-cart:disabled:hover {
+      background: transparent;
+      color: var(--clr-muted);
+    }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #1a1a1a;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 500;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.25s ease;
+      z-index: 999;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--clr-border);
+      background: var(--clr-surface);
+      padding: 32px 24px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--clr-muted);
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 600px) {
+      nav { display: none; }
+      .hero { padding: 36px 24px; }
+      .grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+    }
+
+    @media (max-width: 400px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-inner">
+    <a href="#" class="logo">Pack<span>Co</span></a>
+    <nav>
+      <a href="#">Backpacks</a>
+      <a href="#">Daypacks</a>
+      <a href="#">Travel</a>
+      <a href="#">Sale</a>
+    </nav>
+    <button class="cart-btn" onclick="toggleCart()">
+      &#128722; Cart <span class="cart-count" id="cart-count">0</span>
+    </button>
+  </div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <h1>Technical Backpacks</h1>
+  <p>Built for the long haul — from city commutes to backcountry expeditions.</p>
+</div>
+
+<!-- FILTERS -->
+<div class="filters-bar">
+  <span class="filter-label">Filter:</span>
+  <button class="filter-btn active" onclick="filter('all', this)">All</button>
+  <button class="filter-btn" onclick="filter('new', this)">New</button>
+  <button class="filter-btn" onclick="filter('waterproof', this)">Waterproof</button>
+  <button class="filter-btn" onclick="filter('limited_edition', this)">Limited Edition</button>
+  <button class="filter-btn" onclick="filter('instock', this)">In Stock</button>
+</div>
+
+<!-- GRID -->
+<div class="grid-wrapper">
+  <p class="results-count" id="results-count">Showing 16 products</p>
+  <div class="grid" id="grid"></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- FOOTER -->
+<footer>
+  &copy; 2025 PackCo. Student project for Web &amp; App Technologies.
+</footer>
+
+<script>
+const products = [
+  { id:1, name:"Refugio 30L", description:"Versatile daypack with a laptop sleeve and two mesh side pockets.", price:99, currency:"EUR", label:null, inStock:true },
+  { id:2, name:"Black Hole Pack 32L", description:"Built from recycled polyester ripstop with a TPU laminate for serious weather protection. The main compartment swallows a full weekend's gear and the padded sleeve fits laptops up to 15 inches.", price:169, currency:"EUR", label:"waterproof", inStock:true },
+  { id:3, name:"Altvia 28L", description:"A clean, lightweight hiking pack.", price:139, currency:"EUR", label:"new", inStock:true },
+  { id:4, name:"Guidewater Backpack 29L", description:"Fully waterproof roll-top pack designed for fly fishing, kayaking, and any adventure where your gear absolutely cannot get wet. Features welded seams and a submersible closure system.", price:219, currency:"EUR", label:"waterproof", inStock:true },
+  { id:5, name:"Arbor Lid Pack 28L", description:"Heritage-inspired design meets modern functionality.", price:119, currency:"EUR", label:null, inStock:false },
+  { id:6, name:"Terravia Pack 36L — Alpine Edition with Removable Hip Belt and Ice Axe Loop", description:"High-alpine pack built for multi-day ridge traverses. Includes a removable hip belt, dual ice axe loops, helmet carry system, and a body-mapped back panel for ventilation during sustained effort.", price:249, currency:"EUR", label:"limited_edition", inStock:true },
+  { id:7, name:"Atom Sling 8L", description:"Compact sling for everyday carry.", price:69, currency:"EUR", label:"new", inStock:true },
+  { id:8, name:"Descensionist 40L", description:"Ski touring pack with a diagonal ski carry system, avy tool pocket, and a hydration-compatible design. The back panel doubles as a sit pad for boot transitions at the trailhead.", price:189, currency:"EUR", label:null, inStock:true },
+  { id:9, name:"Ultralight Black Hole Tote 27L", description:"Packs into its own pocket.", price:79, currency:"EUR", label:null, inStock:true },
+  { id:10, name:"Refugio 26L", description:"Slightly smaller sibling of the Refugio 30L. Same clean lines, same recycled fabric, same commuter-friendly organization — just trimmed down for lighter days or smaller frames.", price:89, currency:"EUR", label:null, inStock:false },
+  { id:11, name:"Black Hole MLC 45L", description:"Maximum legal carry-on. Converts from backpack to suitcase. Three access points, lockable zippers, and enough internal organization to replace a packing cube system entirely.", price:299, currency:"EUR", label:"limited_edition", inStock:true },
+  { id:12, name:"Arbor Roll Top 30L", description:"Roll-top commuter pack with a clean silhouette.", price:109, currency:"EUR", label:null, inStock:true },
+  { id:13, name:"Altvia 22L", description:"Fast and light day hiker. Minimalist feature set — just a hydration port, two stretch side pockets, and a zippered hip belt pocket. Nothing more, nothing less.", price:119, currency:"EUR", label:"new", inStock:true },
+  { id:14, name:"SnowDrifter 30L — Backcountry Touring Series", description:"Purpose-built for backcountry skiing with dedicated avy tool access, a diagonal or A-frame ski carry, and a fleece-lined goggle pocket. The back panel uses a channeled foam system for airflow when you're bootpacking uphill.", price:199, currency:"EUR", label:"waterproof", inStock:false },
+  { id:15, name:"Atom 18L", description:"Daily driver.", price:79, currency:"EUR", label:null, inStock:true },
+  { id:16, name:"Guidewater Sling 15L", description:"Waterproof sling designed for wade fishing. Single-shoulder carry with a quick-access fly box pocket and a welded, roll-top main compartment that keeps everything dry even when you're waist-deep in a river.", price:149, currency:"EUR", label:"waterproof", inStock:true }
+];
+
+const COLORS = ['#b5cdb5','#8aadca','#c4a882','#a8b5c4','#cac4a8','#b5a8c4','#a8c4c4','#c4b5a8'];
+let cartCount = 0;
+let activeFilter = 'all';
+
+function getColor(id) { return COLORS[id % COLORS.length]; }
+
+function packSVG(color) {
+  return `<svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect width="200" height="200" fill="#f0ede8"/>
+    <rect x="60" y="50" width="80" height="110" rx="14" fill="${color}"/>
+    <rect x="75" y="38" width="50" height="20" rx="8" fill="${color}" opacity="0.7"/>
+    <rect x="72" y="56" width="56" height="36" rx="6" fill="white" opacity="0.25"/>
+    <rect x="80" y="100" width="40" height="28" rx="5" fill="white" opacity="0.2"/>
+    <line x1="100" y1="100" x2="100" y2="128" stroke="white" stroke-width="1.5" opacity="0.4"/>
+    <rect x="56" y="72" width="8" height="50" rx="4" fill="${color}" opacity="0.6"/>
+    <rect x="136" y="72" width="8" height="50" rx="4" fill="${color}" opacity="0.6"/>
+  </svg>`;
+}
+
+function labelInfo(label) {
+  if (!label) return '';
+  const map = {
+    new: ['badge-new', 'New'],
+    waterproof: ['badge-waterproof', 'Waterproof'],
+    limited_edition: ['badge-limited', 'Limited Edition']
+  };
+  const [cls, text] = map[label] || ['', ''];
+  return `<span class="badge ${cls}">${text}</span>`;
+}
+
+function renderGrid(filter = 'all') {
+  const grid = document.getElementById('grid');
+  const count = document.getElementById('results-count');
+
+  let items = products;
+  if (filter === 'new') items = products.filter(p => p.label === 'new');
+  else if (filter === 'waterproof') items = products.filter(p => p.label === 'waterproof');
+  else if (filter === 'limited_edition') items = products.filter(p => p.label === 'limited_edition');
+  else if (filter === 'instock') items = products.filter(p => p.inStock);
+
+  count.textContent = `Showing ${items.length} product${items.length !== 1 ? 's' : ''}`;
+
+  grid.innerHTML = items.map(p => `
+    <div class="card${p.inStock ? '' : ' out-of-stock'}">
+      <div class="card-image">
+        ${packSVG(getColor(p.id))}
+        ${labelInfo(p.label)}
+        ${!p.inStock ? '<div class="out-of-stock-overlay">Out of Stock</div>' : ''}
+      </div>
+      <div class="card-body">
+        <p class="card-name">${p.name}</p>
+        <p class="card-desc">${p.description}</p>
+        <div class="card-footer">
+          <span class="card-price">€${p.price}</span>
+          <button
+            class="btn-cart"
+            onclick="addToCart(${p.id}, event)"
+            ${p.inStock ? '' : 'disabled'}
+          >${p.inStock ? 'Add to cart' : 'Sold out'}</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filter(type, btn) {
+  activeFilter = type;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderGrid(type);
+}
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function addToCart(id, e) {
+  e.stopPropagation();
+  cartCount++;
+  document.getElementById('cart-count').textContent = cartCount;
+  const p = products.find(x => x.id === id);
+  showToast(`"${p.name.split('—')[0].trim()}" added to cart`);
+}
+
+function toggleCart() {
+  showToast(`${cartCount} item${cartCount !== 1 ? 's' : ''} in cart`);
+}
+
+renderGrid();
+</script>
+</body>
+</html>
